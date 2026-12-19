@@ -143,13 +143,17 @@
     document.body.appendChild(d);
     var t = document.getElementById('title'); if (t) t.classList.add('hidden');
   };
+  // Remember errors, but only show one if the game really failed to start.
+  // (Some browsers, e.g. Brave on iOS, inject their own scripts that throw harmless errors.)
+  window.__lastError = '';
   window.addEventListener('error', function (e) {
-    window.__fatal(String(e.message || e.error || 'Unknown error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
+    if (window.__gameReady) return;
+    window.__lastError = String(e.message || e.error || 'Unknown error');
   });
   document.addEventListener('DOMContentLoaded', function () {
     var s = document.getElementById('start');
     s.addEventListener('click', function () {
-      if (!window.__gameReady) window.__fatal('The game script did not run. Try reloading the page, or open index.html in another browser.');
+      if (!window.__gameReady) window.__fatal('The game script did not run. Try reloading the page, or open it in another browser.' + (window.__lastError ? ' Details: ' + window.__lastError : ''));
     });
   });
 </script>
